@@ -117,6 +117,7 @@ object Tareas {
         val s = t.lowercase()
         fun h(p: String) = Regex(p).containsMatchIn(s)
         return when {
+            esLlamada(s) -> 10
             h("médico|medico|ambulatorio|\\bcap\\b|hospital|dentista|análisis|analisis") -> 60
             h("correos|banco|ayuntamiento|gestor|notar") -> 40
             h("perro|pasear|paseo|caminar") -> 30
@@ -132,6 +133,7 @@ object Tareas {
         val s = t.lowercase()
         fun h(p: String) = Regex(p).containsMatchIn(s)
         return when {
+            esLlamada(s) -> null // una llamada se hace desde casa: no hay que avisar al llegar a ningún sitio
             h("correos") -> "correos"
             h("farmacia") -> "farmacia"
             h("banco|caixa|bbva") -> "banco"
@@ -141,6 +143,11 @@ object Tareas {
             else -> null
         }
     }
+
+    /** "llamar al médico", "telefonear al banco"... es una llamada, no una visita. */
+    private fun esLlamada(s: String) =
+        Regex("^(?:llamar|telefonear|hablar por teléfono|hablar por telefono)\\b|\\bpor teléfono\\b|\\bpor telefono\\b")
+            .containsMatchIn(s)
 
     fun nombreLugar(clave: String): String = when (clave) {
         "correos" -> "Correos"

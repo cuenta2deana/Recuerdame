@@ -17,6 +17,19 @@ jobs:
         with:
           path: ~/.android/debug.keystore
           key: llave-debug-recuerdame
+      # Si existe el secreto LLAVE_FIRMA, se usa siempre la misma llave para firmar la app.
+      # Así cada versión nueva se instala encima de la anterior sin perder las tareas de Ana.
+      - name: Preparar la llave de firma
+        env:
+          LLAVE: ${{ secrets.LLAVE_FIRMA }}
+        run: |
+          if [ -n "$LLAVE" ]; then
+            mkdir -p ~/.android
+            echo "$LLAVE" | base64 -d > ~/.android/debug.keystore
+            echo "Usando la llave guardada en LLAVE_FIRMA"
+          else
+            echo "::warning::Falta el secreto LLAVE_FIRMA. La firma puede cambiar y las actualizaciones fallar."
+          fi
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: "8.9"
